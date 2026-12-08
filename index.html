@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diário</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Diário</h1>
+    <div class="menu">
+      <button class="icon" aria-label="Configurações" title="Configurações" aria-haspopup="menu" aria-expanded="false" onclick="toggleMenu('settingsMenu')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <div class="popover right" id="settingsMenu" role="menu" hidden>
+        <div class="label">Configurações</div>
+        <button role="menuitem" onclick="closeMenus(); exportAll()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
+          <span>Exportar backup</span>
+        </button>
+        <button role="menuitem" onclick="closeMenus(); $('importFile').click()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4l4 4M4 21h16"/></svg>
+          <span>Importar backup</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="menu">
+      <button class="new" aria-haspopup="menu" aria-expanded="false" onclick="toggleMenu('newMenu')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Novo conteúdo
+      </button>
+      <div class="popover" id="newMenu" role="menu" hidden>
+        <button role="menuitem" onclick="newNote()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+          <span>Nova nota</span>
+        </button>
+        <hr>
+        <button role="menuitem" onclick="pick('image/*')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Enviar fotos</span>
+        </button>
+        <button role="menuitem" onclick="pick('video/*')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>
+          <span>Enviar vídeos</span>
+        </button>
+        <button role="menuitem" onclick="pick('audio/*')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>
+          <span>Enviar áudios</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="posts"></div>
+</main>
+
+<dialog id="composer">
+  <form id="form" onsubmit="save(event)">
+    <h2 id="dlgTitle">Nova publicação</h2>
+    <input type="text" id="title" placeholder="Título">
+    <textarea id="text" placeholder="Escreva aqui o que aconteceu…"></textarea>
+    <ul id="items"></ul>
+    <div class="actions">
+      <button type="button" class="text" onclick="pick('image/*,video/*,audio/*')">Anexar arquivos</button>
+      <span class="spacer"></span>
+      <button type="button" class="text" onclick="$('composer').close()">Cancelar</button>
+      <button type="submit" class="btn" id="saveBtn">Publicar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirmDlg" class="small">
+  <form method="dialog">
+    <h2>Excluir publicação</h2>
+    <p>Esta publicação e todos os seus arquivos serão excluídos. Essa ação não pode ser desfeita.</p>
+    <div class="actions">
+      <span class="spacer"></span>
+      <button value="cancel" class="text">Cancelar</button>
+      <button value="ok" class="btn danger">Excluir</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+
+<input type="file" id="picker" multiple hidden onchange="picked(event)">
+<input type="file" id="importFile" accept=".journal" hidden onchange="importAll(event)">
+
+<script src="app.js"></script>
+</body>
+</html>
